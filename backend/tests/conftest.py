@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import factory
 import pytest
 from django.contrib.auth import get_user_model
@@ -21,6 +23,11 @@ class UserFactory(factory.django.DjangoModelFactory):
     def _create(cls, model_class, *args, **kwargs):
         kwargs.setdefault("password", PASSWORD)
         return model_class.objects.create_user(*args, **kwargs)
+
+
+@pytest.fixture(autouse=True)
+def _fast_password_hasher(settings):
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
 @pytest.fixture(autouse=True)
@@ -52,3 +59,18 @@ def user(db):
 @pytest.fixture
 def admin_user(db):
     return UserFactory(is_staff=True, is_superuser=True)
+
+
+ROLES = ["owner", "manager", "member", "viewer"]
+
+
+@pytest.fixture
+def team(db):
+    """Projet `TM` avec un utilisateur par rôle, plus un `outsider` non membre."""
+    from apps.projects.models import Project, ProjectMembership
+
+    users = {name: UserFactory(first_name=name) for name in [*ROLES, "outsider"]}
+    project = Project.objects.create(name="Task Management", key="TM", owner=users["owner"])
+    for role in ROLES:
+        ProjectMembership.objects.create(project=project, user=users[role], role=role)
+    return SimpleNamespace(project=project, **users)
