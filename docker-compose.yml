@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    container_name: taskmanagement-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskmanagement}
+      POSTGRES_USER: ${POSTGRES_USER:-taskmanagement}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taskmanagement}
+    ports:
+      # 5433 côté hôte pour ne pas entrer en conflit avec un PostgreSQL local
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
