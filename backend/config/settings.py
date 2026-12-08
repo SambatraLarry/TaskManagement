@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.accounts",
     "apps.projects",
+    "apps.tasks",
 ]
 
 MIDDLEWARE = [
@@ -114,6 +115,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API de gestion de projets et de tâches.",
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "ProjectStatusEnum": "apps.projects.models.Project.Status",
+        "TaskStatusEnum": "apps.tasks.models.Task.Status",
+    },
 }
 
 MAX_ATTACHMENT_SIZE = env.int("MAX_ATTACHMENT_SIZE_MB", default=10) * 1024 * 1024
