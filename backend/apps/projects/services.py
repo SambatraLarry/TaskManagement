@@ -5,7 +5,13 @@ from .models import ProjectMembership
 Role = ProjectMembership.Role
 
 
+def unassign_tasks(project, user):
+    project.tasks.filter(assignee=user).update(assignee=None)
+
+
+@transaction.atomic
 def remove_member(membership):
+    unassign_tasks(membership.project, membership.user)
     membership.delete()
 
 

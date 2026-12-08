@@ -14,12 +14,13 @@ class ProjectSerializer(serializers.ModelSerializer):
     owner = UserSummarySerializer(read_only=True)
     my_role = serializers.CharField(read_only=True, allow_null=True)
     members_count = serializers.IntegerField(read_only=True)
+    open_tasks_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Project
         fields = [
             "id", "name", "key", "description", "color", "status", "start_date", "end_date",
-            "owner", "my_role", "members_count", "created_at", "updated_at",
+            "owner", "my_role", "members_count", "open_tasks_count", "created_at", "updated_at",
         ]
         read_only_fields = ["status", "created_at", "updated_at"]
 

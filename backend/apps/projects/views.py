@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, OuterRef, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -21,9 +21,10 @@ from .serializers import (
     ProjectSerializer,
     TransferOwnershipSerializer,
 )
-from .services import remove_member, transfer_ownership
+from .services import remove_member, transfer_ownership, unassign_tasks
 
 Role = ProjectMembership.Role
+CLOSED_STATUSES = ["done", "cancelled"]
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
@@ -41,7 +42,13 @@ class ProjectViewSet(viewsets.ModelViewSet):
         return (
             visible_projects(user)
             .select_related("owner")
-            .annotate(my_role=Subquery(my_role), members_count=Count("memberships", distinct=True))
+            .annotate(
+                my_role=Subquery(my_role),
+                members_count=Count("memberships", distinct=True),
+                open_tasks_count=Count(
+                    "tasks", filter=~Q(tasks__status__in=CLOSED_STATUSES), distinct=True
+                ),
+            )
             .order_by("name")
         )
 
@@ -120,7 +127,9 @@ class MembershipViewSet(ProjectScopedMixin, viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         self._check_target(serializer.instance)
-        serializer.save()
+        membership = serializer.save()
+        if membership.role == Role.VIEWER:
+            unassign_tasks(membership.project, membership.user)
 
     def perform_destroy(self, instance):
         self._check_target(instance)
