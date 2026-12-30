@@ -24,6 +24,9 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "drf_spectacular",
+    "apps.accounts",
+    "apps.projects",
+    "apps.tasks",
 ]
 
 MIDDLEWARE = [
@@ -79,6 +82,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["apps.accounts.backends.EmailBackend"]
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -109,6 +115,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API de gestion de projets et de tâches.",
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "ProjectStatusEnum": "apps.projects.models.Project.Status",
+        "TaskStatusEnum": "apps.tasks.models.Task.Status",
+    },
 }
 
 MAX_ATTACHMENT_SIZE = env.int("MAX_ATTACHMENT_SIZE_MB", default=10) * 1024 * 1024

@@ -1,0 +1,216 @@
+
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+
+  /* Brand */
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-light: #EEF2FF;
+
+  /* Slate */
+  --color-slate-50: #F8FAFC;
+  --color-slate-100: #F1F5F9;
+  --color-slate-200: #E2E8F0;
+  --color-slate-300: #CBD5E1;
+  --color-slate-400: #94A3B8;
+  --color-slate-500: #64748B;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1E293B;
+  --color-slate-900: #0F172A;
+
+  /* Statuts */
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-info: #2563EB;
+
+  /* Radius */
+  --radius-card: 12px;
+  --radius-button: 9px;
+}
+
+/* Couleurs qui suivent le thème actif */
+
+@theme inline {
+  --color-canvas: var(--background);
+  --color-surface: var(--surface);
+  --color-subtle: var(--surface-secondary);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--foreground-secondary);
+  --color-accent: var(--primary);
+  --color-accent-muted: var(--primary-muted);
+  --color-alert: var(--alert);
+  --color-on-alert: var(--on-alert);
+  --color-done: var(--done);
+}
+
+/* Thème clair */
+
+:root {
+  color-scheme: light;
+
+  --background: #F7F7FD;
+  --surface: #FFFFFF;
+  --surface-secondary: #ECECF7;
+
+  --foreground: #15163A;
+  --foreground-secondary: #595B7C;
+
+  --border: #DFDFEF;
+
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-muted: #E8E7FF;
+  --on-primary: #FFFFFF;
+
+  --alert: #B91C1C;
+  --on-alert: #FFFFFF;
+  --done: #15803D;
+
+  --status-todo: #A5A1FF;
+  --status-progress: #6D66F0;
+  --status-review: #3730A3;
+}
+
+/* Thème sombre */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #12142B;
+  --surface: #1D2040;
+  --surface-secondary: #282B50;
+
+  --foreground: #F3F3FC;
+  --foreground-secondary: #ACAED0;
+
+  --border: #373A63;
+
+  --primary: #A29EFF;
+  --primary-hover: #BAB7FF;
+  --primary-muted: #302D74;
+  --on-primary: #15163A;
+
+  --alert: #FFA3A3;
+  --on-alert: #2B0A0A;
+  --done: #7FE0A0;
+
+  --status-todo: #625BDB;
+  --status-progress: #9A95FF;
+  --status-review: #D3D1FF;
+}
+
+/* Styles globaux */
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    @apply antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-button border bg-surface px-3.5 py-2 text-sm font-semibold;
+  }
+
+  .btn:hover {
+    background-color: var(--surface-secondary);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn[aria-pressed="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-muted);
+  }
+
+  .btn-primary {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .btn-danger {
+    color: var(--alert);
+  }
+
+  .field {
+    @apply min-h-10 w-full rounded-button border bg-surface px-3 py-2 text-base font-normal text-foreground sm:text-sm;
+  }
+
+  .field:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+
+  .link {
+    @apply text-left font-medium underline decoration-(--border) underline-offset-4;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-8;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight;
+  }
+
+  .toast-host {
+    @apply inset-x-3 top-3 bottom-auto ml-auto w-auto max-w-[360px] flex-col gap-2 overflow-visible bg-transparent;
+  }
+
+  .toast-host:popover-open {
+    display: flex;
+  }
+
+  .toast {
+    @apply flex items-start gap-2.5 rounded-card border bg-surface p-3 text-sm font-semibold text-foreground shadow-xl;
+    animation: toast-in 0.25s ease-out;
+  }
+
+  @keyframes toast-in {
+    from {
+      transform: translateY(-12px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      animation: none;
+    }
+  }
+}
