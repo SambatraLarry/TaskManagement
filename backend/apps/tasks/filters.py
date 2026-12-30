@@ -1,7 +1,7 @@
 from django.utils import timezone
 from django_filters import rest_framework as filters
 
-from .models import Task
+from .models import Task, TaskActivity
 
 
 class TaskFilter(filters.FilterSet):
@@ -50,3 +50,11 @@ class TaskFilter(filters.FilterSet):
         if value:
             return open_tasks.filter(**overdue)
         return queryset.exclude(pk__in=open_tasks.filter(**overdue).values("pk"))
+
+
+class ActivityFilter(filters.FilterSet):
+    project = filters.NumberFilter(field_name="task__project")
+
+    class Meta:
+        model = TaskActivity
+        fields = ["actor", "action"]
