@@ -142,6 +142,22 @@ class TaskActivitySerializer(serializers.ModelSerializer):
         fields = ["id", "actor", "action", "field", "old_value", "new_value", "created_at"]
 
 
+class ActivityTaskSerializer(serializers.ModelSerializer):
+    reference = serializers.CharField(read_only=True)
+    color = serializers.CharField(source="project.color", read_only=True)
+
+    class Meta:
+        model = Task
+        fields = ["id", "reference", "title", "project", "color"]
+
+
+class ProjectActivitySerializer(TaskActivitySerializer):
+    task = ActivityTaskSerializer(read_only=True)
+
+    class Meta(TaskActivitySerializer.Meta):
+        fields = [*TaskActivitySerializer.Meta.fields, "task"]
+
+
 class DashboardSerializer(serializers.Serializer):
     tasks_by_status = serializers.DictField(child=serializers.IntegerField())
     overdue = serializers.IntegerField()

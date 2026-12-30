@@ -286,6 +286,43 @@ class TestDashboard:
         assert data["active_projects"] == 0
 
 
+class TestActivityList:
+    URL = "/api/activity/"
+
+    def test_lists_activity_with_task(self, client_for, team):
+        client = client_for(team.member)
+        created = client.post(TASKS, {"project": team.project.pk, "title": "Suivi"}).data
+        response = client.get(self.URL)
+        assert response.status_code == 200
+        [entry] = response.data["results"]
+        assert (entry["action"], entry["actor"]["id"]) == ("created", team.member.pk)
+        assert entry["task"] == {
+            "id": created["id"], "reference": "TM-1", "title": "Suivi",
+            "project": team.project.pk, "color": team.project.color,
+        }
+
+    def test_filters(self, client_for, team):
+        task = make_task(team)
+        TaskActivity.objects.create(task=task, actor=team.owner, action="created")
+        TaskActivity.objects.create(task=task, actor=team.member, action="commented")
+        client = client_for(team.viewer)
+        for params, expected in [
+            ({"project": team.project.pk}, 2),
+            ({"project": team.project.pk + 1}, 0),
+            ({"actor": team.member.pk}, 1),
+            ({"action": "created"}, 1),
+        ]:
+            assert client.get(self.URL, params).data["count"] == expected, params
+
+    def test_only_visible_projects(self, client_for, team, admin_user):
+        TaskActivity.objects.create(task=make_task(team), actor=team.owner, action="created")
+        assert client_for(team.outsider).get(self.URL).data["count"] == 0
+        assert client_for(admin_user).get(self.URL).data["count"] == 1
+
+    def test_anonymous_is_rejected(self, api_client):
+        assert api_client.get(self.URL).status_code == 401
+
+
 def test_numbering_is_per_project(team):
     other = Project.objects.create(name="Autre", key="OT", owner=UserFactory())
     make_task(team)

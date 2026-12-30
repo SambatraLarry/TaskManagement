@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
-from rest_framework import viewsets
+from rest_framework import generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -16,13 +16,14 @@ from rest_framework.views import APIView
 from apps.projects.models import Project, ProjectMembership
 from apps.projects.permissions import ProjectScopedPermission, visible_projects
 
-from .filters import TaskFilter
+from .filters import ActivityFilter, TaskFilter
 from .models import Attachment, Comment, Task, TaskActivity
 from .permissions import AuthorOrManagerPermission, TaskPermission
 from .serializers import (
     AttachmentSerializer,
     CommentSerializer,
     DashboardSerializer,
+    ProjectActivitySerializer,
     TaskActivitySerializer,
     TaskMoveSerializer,
     TaskSerializer,
@@ -173,3 +174,16 @@ class DashboardView(APIView):
             "active_projects": active_projects.count(),
         }
         return Response(DashboardSerializer(data).data)
+
+
+class ActivityListView(generics.ListAPIView):
+    serializer_class = ProjectActivitySerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ActivityFilter
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return TaskActivity.objects.none()
+        return TaskActivity.objects.filter(
+            task__project__in=visible_projects(self.request.user)
+        ).select_related("actor", "task__project")
